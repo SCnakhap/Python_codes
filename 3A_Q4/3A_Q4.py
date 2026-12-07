@@ -1,27 +1,36 @@
-# import the librarites
+# import the libraries
 import numpy as np
 from csv import reader
 from random import seed
 from random import randrange
 
-# Load a CSV file
-def load_csv(filename, skip=False):
+def load_csv(filename, skip = False):
     dataset = list()
-
     # Opens the file in read only mode
     with open(filename, 'r') as file:
         csv_reader = reader(file)
-
         for row in csv_reader:
-            dataset.append(row)
-
+            # Skip empty rows
+            if not row:
+                continue
+            # Convert x1, x2 to float and the label to int
+            try:
+                dataset.append([float(row[0]), float(row[1]), int(float(row[2]))])
+            except ValueError:
+                # Skip the header row (only if it is text)
+                continue
     return dataset
 
 # Split a dataset into X_train, Y_train, X_test, Y_test
 def train_test_split(dataset, split):
-    train_size = int(len(dataset) * split)
-    train_set = dataset[:train_size]
-    test_set = dataset[train_size:]
+    train_set = list()
+    test_set = list(dataset)
+    train_size = split * len(dataset)
+
+    # Move random rows from the test set to the training set
+    while len(train_set) < train_size:
+        index = randrange(len(test_set))
+        train_set.append(test_set.pop(index))
 
     X_train = [row[:-1] for row in train_set]
     y_train = [row[-1] for row in train_set]
@@ -30,8 +39,7 @@ def train_test_split(dataset, split):
 
     return X_train, y_train, X_test, y_test
 
-
-# Defining the Perceptron class that contains the weights, bias, learing rate and epochs
+# Defining the Perceptron class that contains the weights, bias, learning rate and epochs
 class Perceptron:
     def __init__(self, input_size, bias, learning_rate, epochs):
         self.weights = np.zeros(input_size)
@@ -39,35 +47,42 @@ class Perceptron:
         self.learning_rate = learning_rate
         self.epochs = epochs
 
-# Defining the activation function
+# Defining the activation function (step function)
 def activation_function(x):
-    return activation_function(x)
+    if x >= 0:
+        return 1
+    else:
+        return 0
 
 # Defining the predict function with the inputs, weights and bias values.
 def predict(inputs, weights, bias):
     weighted_sum = np.dot(inputs, weights) + bias
     return activation_function(weighted_sum)
 
-# Define the train fucntion
+# Define the train function
 def train(X_train, y_train, learning_rate, epochs, weights, bias):
     prediction = None
     error = None
+
     for _ in range(epochs):
-        prediction = activation_function(predict(input, weights, bias))
-        error = label - prediction
-        weights += learing_rate * error * np.array(input)
-        bias += learing_rate * error
+        for inputs, label in zip(X_train, y_train):
+            prediction = predict(inputs, weights, bias)
+            error = label - prediction
+            weights = weights + learning_rate * error * np.array(inputs)
+            bias = bias + learning_rate * error
+
     return weights, bias
 
 # Define the accuracy for the perceptron
 def perceptron_accuracy(y, y_hat):
     # overwrite the accuracy value with your own code
     accuracy = 0
-    total = len(y)
+    correct = 0
     for actual, predicted in zip(y, y_hat):
         if actual == predicted:
-            accuracy += 1
-    accuracy = (accuracy / total) * 100
+            correct += 1
+    accuracy = correct / len(y)
+
     return accuracy
 
 # Implemented the Perceptron Neural network
@@ -95,8 +110,12 @@ custom_learning_rate = -1
 # The number of epochs defines how many times the perceptron will iterate over the training data
 custom_epochs = -1
 
+
 # Set your values here
-custom_split, custom_bias, custom_learning_rate, custom_epochs = 0.8, 0.0, 0.01, 100
+custom_split = 0.7
+custom_bias = 0.5
+custom_learning_rate = 1
+custom_epochs = 10
 
 # Split the dataset for both training and testing
 
@@ -117,4 +136,4 @@ for i in range(len(X_test)):
     print(f"Input: {X_test[i]}, Predicted: {prediction}, Actual: {y_test[i]}")
 
 # Test for Accuracy
-perceptron_accuracy(y_test, y_hat)
+print(perceptron_accuracy(y_test, y_hat))
