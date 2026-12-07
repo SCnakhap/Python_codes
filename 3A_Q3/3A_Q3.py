@@ -142,10 +142,6 @@ def predict(X, w, b):
     # Empty List to store predictions.
     pred_class = []
 
-    # Delete the following two lines and replace it with your own
-    for i in preds:
-        pred_class.append(0)
-
     # if y_hat >= 0.5 round up to 1
     # if y_hat < 0.5 round down to 0
     for i in preds:
@@ -188,14 +184,6 @@ def plot_decision_boundary(X, w, b):
     # So, Equate mx+c = w.X + b
     # Solving we find m and c
     x1 = [min(X[:, 0]), max(X[:, 0])]
-
-    if (w[1] != 0):
-        m = -w[0] / w[1]
-        c = -b / w[1]
-        x2 = m * x1 + c
-        plt.plot(x1, x2, 'y-')
-
-    plt.show()
 
     if (w[1] != 0):
         m = -w[0] / w[1]
